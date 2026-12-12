@@ -1,5 +1,5 @@
 /* ============================================================
-   YourBrand — site interactions
+   Karthick Suresh — site interactions
    Plain vanilla JavaScript. No libraries, nothing to update or break.
    ============================================================ */
 (function () {
@@ -116,7 +116,13 @@
       // If the access key hasn't been set up yet, don't pretend it sent
       var key = form.querySelector('input[name="access_key"]');
       if (!key || key.value.indexOf("YOUR_WEB3FORMS") !== -1) {
-        setStatus("Form isn't connected yet. (Add your Web3Forms key — see the README.)", "err");
+        // No form service yet: open the visitor's email app with the message filled in.
+        var to = form.getAttribute("data-email");
+        if (!to) { setStatus("Please email me directly instead.", "err"); return; }
+        var v = function (n) { var el = form.querySelector('[name="' + n + '"]'); return el ? el.value.trim() : ""; };
+        var body = v("message") + "\n\n" + v("name") + (v("business") ? "\n" + v("business") : "") + "\n" + v("email");
+        window.location.href = "mailto:" + to + "?subject=" + encodeURIComponent("Demo call enquiry" + (v("business") ? " - " + v("business") : "")) + "&body=" + encodeURIComponent(body);
+        setStatus("Your email app should open with your message ready to send.", "");
         return;
       }
 
@@ -138,11 +144,11 @@
             // Send them to the thank-you page on success
             window.location.href = "thank-you.html";
           } else {
-            setStatus("Something went wrong. Please email us directly instead.", "err");
+            setStatus("Something went wrong. Please email me directly instead.", "err");
           }
         })
         .catch(function () {
-          setStatus("Network error. Please check your connection or email us directly.", "err");
+          setStatus("Network error. Please check your connection or email me directly.", "err");
         })
         .finally(function () {
           submitBtn.disabled = false;
